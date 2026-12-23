@@ -1,0 +1,25 @@
+.page {
+  flex: 1;
+  padding: 40px 16px;
+}
+
+.container {
+  max-width: 1024px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.loading {
+  color: var(--color-muted);
+}

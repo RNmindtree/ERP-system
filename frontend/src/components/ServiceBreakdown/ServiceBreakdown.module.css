@@ -1,0 +1,71 @@
+.card {
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 2px 0 16px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* name | bar | number - bars share one start line so they compare exactly */
+.row {
+  display: grid;
+  grid-template-columns: 64px 1fr 32px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 4px;
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+
+.row:hover {
+  background: var(--color-bg);
+}
+
+.name {
+  font-weight: 500;
+}
+
+.track {
+  height: 12px;
+}
+
+/* thin bar, square at the start line, rounded at the value end */
+.bar {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #257de0;
+}
+
+.count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.empty {
+  color: var(--color-muted);
+  font-size: 14px;
+}

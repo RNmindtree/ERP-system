@@ -1,0 +1,54 @@
+.button {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+/* dashed outline, full width: "+ Add customer" at the bottom of a kanban column */
+.dashed {
+  width: 100%;
+  background: transparent;
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.dashed:hover:not(:disabled) {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.small {
+  padding: 6px 12px;
+  font-size: 14px;
+}

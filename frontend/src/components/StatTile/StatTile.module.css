@@ -1,0 +1,48 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+/* big number: proportional figures (no tabular-nums) look tighter at this size */
+.value {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.delta {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.up {
+  color: #006c10;
+}
+
+.down {
+  color: #dc3c3d;
+}
+
+.flat {
+  color: var(--color-muted);
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--color-faint);
+}

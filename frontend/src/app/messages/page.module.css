@@ -1,0 +1,13 @@
+.page {
+  flex: 1;
+  padding: 24px 16px;
+}
+
+.container {
+  max-width: 1024px;
+  margin: 0 auto;
+}
+
+.loading {
+  color: var(--color-muted);
+}

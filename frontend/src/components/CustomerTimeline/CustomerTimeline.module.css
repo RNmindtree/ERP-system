@@ -1,0 +1,146 @@
+.card {
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.title {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.empty {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* each event: a dot on the left, joined to the next one by a line */
+.item {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 20px;
+}
+
+.item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  background: var(--color-border);
+}
+
+.item:last-child {
+  padding-bottom: 0;
+}
+
+.marker {
+  position: relative;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-faint);
+  box-shadow: 0 0 0 1px var(--color-border-strong);
+}
+
+.created,
+.converted {
+  background: #22c55e;
+  box-shadow: 0 0 0 1px #22c55e;
+}
+
+.lead {
+  background: #ef6b6b;
+  box-shadow: 0 0 0 1px #ef6b6b;
+}
+
+.updated {
+  background: #6366f1;
+  box-shadow: 0 0 0 1px #6366f1;
+}
+
+.payment {
+  background: #257de0;
+  box-shadow: 0 0 0 1px #257de0;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.eventTitle {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.when {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.when strong {
+  font-weight: 600;
+}
+
+.by {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+/* label / value pairs under each event */
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--color-hover);
+  font-size: 13px;
+}
+
+.detailRow {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.detailRow dt {
+  color: var(--color-muted);
+}
+
+.detailRow dd {
+  margin: 0;
+  color: var(--color-text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.from {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.to {
+  font-weight: 500;
+}
+
+.file {
+  color: var(--color-text);
+}

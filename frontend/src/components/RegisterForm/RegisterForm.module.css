@@ -1,0 +1,22 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.submit {
+  margin-top: 8px;
+}
+
+.footer {
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.link {
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

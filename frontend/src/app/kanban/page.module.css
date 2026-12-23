@@ -1,0 +1,22 @@
+/* the board uses the full window width so more columns fit */
+.page {
+  flex: 1;
+  min-width: 0;
+  padding: 24px 16px 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.loading {
+  color: var(--color-muted);
+}

@@ -1,0 +1,16 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.submit {
+  margin-top: 8px;
+}
+
+.footer {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-muted);
+}
