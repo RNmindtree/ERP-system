@@ -1,6 +1,6 @@
 import styles from "./AuthCard.module.css";
 
-// White card with a title and subtitle, used by the login and register pages
+// White card with a title and subtitle, used by the login page
 export default function AuthCard({ title, subtitle, children }) {
   return (
     <div className={styles.card}>

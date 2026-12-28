@@ -1,6 +1,16 @@
 import { redirect } from "next/navigation";
 import { API_URL, getToken } from "@/lib/auth";
+import ChangePasswordForm from "@/components/ChangePasswordForm/ChangePasswordForm";
 import styles from "./UsersTable.module.css";
+
+// the logged-in user's id, read from the token (only to label "you"; the backend checks the token itself)
+function myId(token) {
+  try {
+    return JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).id;
+  } catch {
+    return null;
+  }
+}
 
 // Server component: reads the login cookie and loads all users from the backend
 export default async function UsersTable() {
@@ -25,6 +35,7 @@ export default async function UsersTable() {
   }
 
   const { users } = await res.json();
+  const me = myId(token);
 
   if (users.length === 0) {
     return <p className={styles.empty}>No users yet.</p>;
@@ -39,16 +50,25 @@ export default async function UsersTable() {
             <th>Username</th>
             <th>Email</th>
             <th>Joined</th>
+            <th>
+              <span className={styles.srOnly}>Actions</span>
+            </th>
           </tr>
         </thead>
         <tbody>
           {users.map((user, i) => (
             <tr key={user._id}>
               <td className={styles.index}>{i + 1}</td>
-              <td className={styles.username}>{user.username}</td>
+              <td className={styles.username}>
+                {user.username}
+                {user._id === me && <span className={styles.you}>You</span>}
+              </td>
               <td>{user.email}</td>
               <td className={styles.date}>
                 {new Date(user.createdAt).toLocaleDateString("en-GB")}
+              </td>
+              <td className={styles.actions}>
+                <ChangePasswordForm user={user} isSelf={user._id === me} />
               </td>
             </tr>
           ))}

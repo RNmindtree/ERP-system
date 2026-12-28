@@ -5,6 +5,11 @@ export function proxy(request) {
   const hasToken = request.cookies.has("token");
   const { pathname } = request.nextUrl;
 
+  // public sign-up was removed: accounts are added from the Users page
+  if (pathname === "/register") {
+    return NextResponse.redirect(new URL(hasToken ? "/users" : "/login", request.url));
+  }
+
   if (pathname === "/") {
     return NextResponse.redirect(new URL(hasToken ? "/dashboard" : "/login", request.url));
   }
@@ -20,5 +25,5 @@ export function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/", "/dashboard/:path*", "/leads/:path*", "/users/:path*", "/customers/:path*", "/kanban/:path*", "/payments/:path*", "/payroll/:path*", "/messages/:path*"],
+  matcher: ["/", "/register", "/dashboard/:path*", "/leads/:path*", "/users/:path*", "/customers/:path*", "/kanban/:path*", "/payments/:path*", "/payroll/:path*", "/messages/:path*"],
 };

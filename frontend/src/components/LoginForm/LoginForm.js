@@ -33,11 +33,6 @@ export default function LoginForm() {
       <Button type="submit" disabled={pending} className={styles.submit}>
         {pending ? "Signing in…" : "Sign in"}
       </Button>
-
-      <p className={styles.footer}>Don&apos;t have an account?</p>
-      <Button href="/register" variant="secondary">
-        Create an account
-      </Button>
     </form>
   );
 }

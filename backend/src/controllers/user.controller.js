@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 import { User } from "../models/user.model.js";
 
 
@@ -19,9 +20,12 @@ const registerUser = async (req, res) => {
         if (await User.findOne({username: username.toLowerCase().trim()})) {
             return res.status(400).json({success: false, message: "This username is already taken"});
         }
-const user = await User.create({username, email: email.toLowerCase(), password, loggedIn: false});
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({success: false, message: "Please enter a valid email address"});
+        }
+const user = await User.create({username, email: email.toLowerCase(), password});
 
-res.status(201).json({success: true, message: "User registered successfully", user});
+res.status(201).json({success: true, message: "User added successfully", user});
     } catch (error) {
         if (error.name === "ValidationError") {
             // e.g. username shorter than 3 or password shorter than 6 characters
@@ -86,4 +90,35 @@ const getAllUsers = async (req, res) => {
     }
 };
 
-export {registerUser, loginUser, logoutUser, getAllUsers };
+// PATCH /users/:id/password  { newPassword, currentPassword? }
+// Your own password needs the current one; a colleague's can be reset without it.
+const changePassword = async (req, res) => {
+    try {
+        const { newPassword, currentPassword } = req.body;
+        if (typeof newPassword !== "string" || newPassword.length < 6) {
+            return res.status(400).json({ success: false, message: "New password must be at least 6 characters" });
+        }
+        if (newPassword.length > 100) {
+            return res.status(400).json({ success: false, message: "New password is too long" });
+        }
+
+        const user = mongoose.isValidObjectId(req.params.id) ? await User.findById(req.params.id) : null;
+        if (!user) {
+            return res.status(404).json({ success: false, message: "User not found" });
+        }
+
+        if (String(user._id) === String(req.userId)) {
+            if (!currentPassword || !(await user.comparePassword(currentPassword))) {
+                return res.status(400).json({ success: false, message: "Your current password is not correct" });
+            }
+        }
+
+        user.password = newPassword; // hashed by the model before saving
+        await user.save();
+        res.status(200).json({ success: true, message: `Password changed for ${user.username}` });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+export {registerUser, loginUser, logoutUser, getAllUsers, changePassword };
