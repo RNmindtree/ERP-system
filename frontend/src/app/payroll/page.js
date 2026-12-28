@@ -6,6 +6,7 @@ import StatTile from "@/components/StatTile/StatTile";
 import PayrollTable from "@/components/PayrollTable/PayrollTable";
 import SendPayslips from "@/components/SendPayslips/SendPayslips";
 import Alert from "@/components/Alert/Alert";
+import AdminOnly from "@/components/AdminOnly/AdminOnly";
 import { getPayroll } from "@/lib/api";
 import { currentMonth, isMonth, monthLabel, shiftMonth } from "@/lib/payroll";
 import styles from "./page.module.css";
@@ -27,7 +28,9 @@ export default function PayrollPage({ searchParams }) {
               </>
             }
           >
-            <PayrollContent searchParams={searchParams} />
+            <AdminOnly>
+              <PayrollContent searchParams={searchParams} />
+            </AdminOnly>
           </Suspense>
         </div>
       </main>

@@ -1,0 +1,34 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.select {
+  width: fit-content;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.select:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.admin {
+  border-color: var(--color-primary);
+  background: var(--color-hover);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.error {
+  color: var(--color-error-text);
+  font-size: 12px;
+}

@@ -26,6 +26,9 @@ export async function GET(request, { params }) {
   if (res.status === 401) {
     return Response.redirect(new URL("/login", request.url));
   }
+  if (res.status === 403) {
+    return new Response("Only admins can open payslips", { status: 403 });
+  }
   if (!res.ok) {
     return new Response("Payslip not found", { status: res.status === 404 ? 404 : 502 });
   }

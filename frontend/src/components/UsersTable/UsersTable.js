@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { API_URL, getToken } from "@/lib/auth";
 import ChangePasswordForm from "@/components/ChangePasswordForm/ChangePasswordForm";
+import RoleSelect from "@/components/RoleSelect/RoleSelect";
 import styles from "./UsersTable.module.css";
 
 // the logged-in user's id, read from the token (only to label "you"; the backend checks the token itself)
@@ -49,6 +50,7 @@ export default async function UsersTable() {
             <th>#</th>
             <th>Username</th>
             <th>Email</th>
+            <th>Role</th>
             <th>Joined</th>
             <th>
               <span className={styles.srOnly}>Actions</span>
@@ -64,6 +66,16 @@ export default async function UsersTable() {
                 {user._id === me && <span className={styles.you}>You</span>}
               </td>
               <td>{user.email}</td>
+              <td>
+                {user._id === me ? (
+                  // you cannot change your own role, so there is always an admin left
+                  <span className={styles.role} title="You cannot change your own role">
+                    {user.role === "admin" ? "Admin" : "User"}
+                  </span>
+                ) : (
+                  <RoleSelect user={{ _id: user._id, username: user.username, role: user.role ?? "user" }} />
+                )}
+              </td>
               <td className={styles.date}>
                 {new Date(user.createdAt).toLocaleDateString("en-GB")}
               </td>
@@ -75,7 +87,8 @@ export default async function UsersTable() {
         </tbody>
       </table>
       <p className={styles.count}>
-        {users.length} user{users.length === 1 ? "" : "s"}
+        {users.length} user{users.length === 1 ? "" : "s"} · {users.filter((u) => u.role === "admin").length} admin
+        {users.filter((u) => u.role === "admin").length === 1 ? "" : "s"}
       </p>
     </div>
   );

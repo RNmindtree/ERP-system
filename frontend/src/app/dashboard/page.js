@@ -15,10 +15,16 @@ export default function DashboardPage() {
       <NavBar />
       <main className={styles.page}>
         <div className={styles.container}>
-          <h1 className={styles.title}>Dashboard</h1>
 
           {/* the numbers need the login cookie, so they stream in behind the boundary */}
-          <Suspense fallback={<p className={styles.loading}>Loading dashboard…</p>}>
+          <Suspense
+            fallback={
+              <>
+                <h1 className={styles.title}>Dashboard</h1>
+                <p className={styles.loading}>Loading dashboard…</p>
+              </>
+            }
+          >
             <DashboardContent />
           </Suspense>
         </div>
@@ -41,10 +47,15 @@ async function DashboardContent() {
   const { stats, error } = await getCustomerStats();
   if (error) return <Alert>{error}</Alert>;
   const pay = stats.payments;
+  // an admin sees the whole company; everyone else sees the customers and payments they added
+  const mine = stats.scope === "mine";
 
   return (
     <>
-      <h2 className={styles.section}>Customers</h2>
+      <h1 className={styles.title}>{mine ? "Your dashboard" : "Dashboard"}</h1>
+      {mine && <p className={styles.scope}>Customers and payments you added.</p>}
+
+      <h2 className={styles.section}>{mine ? "Your customers" : "Customers"}</h2>
       <div className={styles.tiles}>
         <StatTile
           label="Added this week"
@@ -60,10 +71,10 @@ async function DashboardContent() {
           compareLabel="same time last month"
           hint={`Since ${formatStart(stats.monthStart)}`}
         />
-        <StatTile label="Total customers" value={stats.total} hint={`${stats.today} added today`} />
+        <StatTile label={mine ? "All your customers" : "Total customers"} value={stats.total} hint={`${stats.today} added today`} />
       </div>
 
-      <h2 className={styles.section}>Payments received</h2>
+      <h2 className={styles.section}>{mine ? "Payments you added" : "Payments received"}</h2>
       <div className={styles.tiles}>
         <StatTile
           format="amount"

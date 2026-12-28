@@ -39,7 +39,8 @@ export async function addUser(prevState, formData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
-  const values = { username, email };
+  const role = formData.get("role") === "admin" ? "admin" : "user";
+  const values = { username, email, role };
 
   if (!username || !email || !password) {
     return { error: "All fields are required.", values };
@@ -65,7 +66,7 @@ export async function addUser(prevState, formData) {
     res = await fetch(`${API_URL}/api/v1/users/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ username, email, password }),
+      body: JSON.stringify({ username, email, password, role }),
       cache: "no-store",
     });
   } catch {
@@ -79,7 +80,38 @@ export async function addUser(prevState, formData) {
   }
 
   refresh();
-  return { error: null, success: true, added: { username: data.user?.username ?? username, email }, savedAt: Date.now() };
+  return { error: null, success: true, added: { username: data.user?.username ?? username, email, role }, savedAt: Date.now() };
+}
+
+// Users page (admins): make someone an admin or a normal user
+export async function setRole(prevState, formData) {
+  const userId = String(formData.get("userId") ?? "");
+  const role = String(formData.get("role") ?? "");
+  if (!/^[a-f0-9]{24}$/i.test(userId) || !["admin", "user"].includes(role)) {
+    return { error: "Something went wrong: reload the page and try again." };
+  }
+
+  const token = (await cookies()).get(TOKEN_COOKIE)?.value;
+  if (!token) redirect("/login");
+
+  let res;
+  try {
+    res = await fetch(`${API_URL}/api/v1/users/${userId}/role`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ role }),
+      cache: "no-store",
+    });
+  } catch {
+    return { error: "Cannot reach the server. Is the backend running?" };
+  }
+  if (res.status === 401) redirect("/login");
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return { error: data.message || "Could not change the role." };
+
+  refresh();
+  return { error: null, success: true, message: data.message, savedAt: Date.now() };
 }
 
 // Users page: change a password. currentPassword is only sent (and needed) for your own account.

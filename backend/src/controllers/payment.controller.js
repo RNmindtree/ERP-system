@@ -53,15 +53,18 @@ const createPayment = async (req, res) => {
     }
 };
 
-// All payments, or only one customer's with ?customer=<id>
+// Payments a user may see: an admin sees all of them, everyone else only the ones they added
+export const visiblePayments = (req) => (req.isAdmin ? {} : { createdBy: new mongoose.Types.ObjectId(req.userId) });
+
+// All payments, or only one customer's with ?customer=<id> (only your own unless you are an admin)
 const getPayments = async (req, res) => {
     try {
-        const filter = {};
+        const filter = visiblePayments(req);
         if (req.query.customer) {
             if (!mongoose.isValidObjectId(req.query.customer)) {
                 return res.status(400).json({ success: false, message: "Invalid customer" });
             }
-            filter.customer = req.query.customer;
+            filter.customer = new mongoose.Types.ObjectId(req.query.customer);
         }
 
         const payments = await Payment.find(filter)
@@ -75,10 +78,13 @@ const getPayments = async (req, res) => {
     }
 };
 
-// Sends the payment's attached file (only to logged-in users, see the route)
+// Sends the payment's attached file (to an admin, or to the user who added the payment)
 const getAttachment = async (req, res) => {
     try {
-        const payment = await Payment.findById(req.params.id);
+        if (!mongoose.isValidObjectId(req.params.id)) {
+            return res.status(404).json({ success: false, message: "Attachment not found" });
+        }
+        const payment = await Payment.findOne({ _id: req.params.id, ...visiblePayments(req) });
         const file = payment?.attachment?.storedName;
         if (!file) {
             return res.status(404).json({ success: false, message: "Attachment not found" });

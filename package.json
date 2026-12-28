@@ -18,7 +18,8 @@
     "start": "node backend/src/index.js",
     "dev": "nodemon backend/src/index.js",
     "backup": "node backend/scripts/backup.js",
-    "restore": "node backend/scripts/restore.js"
+    "restore": "node backend/scripts/restore.js",
+    "set-role": "node backend/scripts/set-role.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

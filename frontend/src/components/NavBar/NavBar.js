@@ -35,10 +35,29 @@ const LINKS = [
   { href: "/customers", label: "Customers", icon: "customers" },
   { href: "/kanban", label: "Kanban", icon: "kanban" },
   { href: "/payments", label: "Payments", icon: "payments" },
-  { href: "/payroll", label: "Payroll", icon: "payroll" },
+  { href: "/payroll", label: "Payroll", icon: "payroll", adminOnly: true },
   { href: "/messages", label: "Messages", icon: "messages", badge: true },
-  { href: "/users", label: "Users", icon: "users" },
+  { href: "/users", label: "Users", icon: "users", adminOnly: true },
 ];
+
+// The logged-in user ({ _id, username, email, role }), or null while loading.
+// Only decides which links to show: the backend checks the role on every request.
+function useMe() {
+  const [me, setMe] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/me", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.user) setMe(data.user);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return me;
+}
 
 // Red count of unread messages next to "Messages"; checks every 20 seconds and on every page change
 function UnreadBadge({ activePath }) {
@@ -74,10 +93,11 @@ function UnreadBadge({ activePath }) {
 }
 
 // activePath: the current URL, to highlight its link (null while it is not known yet)
-function NavLinks({ activePath, onNavigate }) {
+// admin links stay hidden until we know the user is an admin
+function NavLinks({ activePath, onNavigate, isAdmin }) {
   return (
     <ul className={styles.links}>
-      {LINKS.map((link) => {
+      {LINKS.filter((link) => !link.adminOnly || isAdmin).map((link) => {
         const active = activePath?.startsWith(link.href);
         return (
           <li key={link.href}>
@@ -98,14 +118,16 @@ function NavLinks({ activePath, onNavigate }) {
   );
 }
 
-function ActiveNavLinks({ onNavigate }) {
-  return <NavLinks activePath={usePathname()} onNavigate={onNavigate} />;
+function ActiveNavLinks(props) {
+  return <NavLinks activePath={usePathname()} {...props} />;
 }
 
 export default function NavBar() {
   // on phones the links are folded behind a menu button
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const me = useMe();
+  const isAdmin = me?.role === "admin";
 
   return (
     <nav className={open ? `${styles.nav} ${styles.open}` : styles.nav} aria-label="Main">
@@ -131,15 +153,26 @@ export default function NavBar() {
       <div className={styles.body}>
         {/* on pages like /customers/<id> the URL is only known at request time:
             show the links without a highlight until it is */}
-        <Suspense fallback={<NavLinks activePath={null} onNavigate={close} />}>
-          <ActiveNavLinks onNavigate={close} />
+        <Suspense fallback={<NavLinks activePath={null} onNavigate={close} isAdmin={isAdmin} />}>
+          <ActiveNavLinks onNavigate={close} isAdmin={isAdmin} />
         </Suspense>
-        <form action={logout} className={styles.logout}>
-          <button type="submit" className={styles.link}>
-            <Icon name="logout" />
-            <span className={styles.label}>Log out</span>
-          </button>
-        </form>
+
+        <div className={styles.account}>
+          {me && (
+            <p className={styles.me}>
+              <span className={styles.meName}>{me.username}</span>
+              <span className={isAdmin ? `${styles.roleTag} ${styles.roleAdmin}` : styles.roleTag}>
+                {isAdmin ? "Admin" : "User"}
+              </span>
+            </p>
+          )}
+          <form action={logout}>
+            <button type="submit" className={styles.link}>
+              <Icon name="logout" />
+              <span className={styles.label}>Log out</span>
+            </button>
+          </form>
+        </div>
       </div>
     </nav>
   );

@@ -32,7 +32,7 @@ export default function AddUserForm() {
       <Button onClick={open}>+ Add user</Button>
       {added && (
         <p className={styles.added} role="status">
-          Added <strong>{added.username}</strong>. They can now sign in with {added.email} and the password you set.
+          Added <strong>{added.username}</strong>{added.role === "admin" ? " as an admin" : ""}. They can now sign in with {added.email} and the password you set.
         </p>
       )}
 
@@ -66,6 +66,16 @@ export default function AddUserForm() {
             hint="They sign in with this email."
             defaultValue={values.email ?? ""}
           />
+          <FormField
+            label="Role"
+            name="role"
+            as="select"
+            defaultValue={values.role ?? "user"}
+            hint="Admins see everything, including payroll, users and all payments."
+          >
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </FormField>
           <div className={styles.row}>
             <FormField
               label="Password"

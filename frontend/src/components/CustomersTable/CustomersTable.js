@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { getCustomers } from "@/lib/api";
+import { getCustomers, getMe } from "@/lib/api";
 import { formatAmount } from "@/lib/payments";
 import styles from "./CustomersTable.module.css";
 
 // Server component: reads the login cookie and loads all customers from the backend
 export default async function CustomersTable() {
-  const { customers, error } = await getCustomers();
+  const [{ customers, error }, { user }] = await Promise.all([getCustomers(), getMe()]);
+  // non-admins only see the payments they added, so "Paid" counts only those
+  const mine = user?.role !== "admin";
 
   if (error) {
     return <p className={styles.error}>{error}</p>;
@@ -25,7 +27,9 @@ export default async function CustomersTable() {
             <th>Phone</th>
             <th>Email</th>
             <th>Service</th>
-            <th className={styles.right}>Paid</th>
+            <th className={styles.right} title={mine ? "Only payments you added" : undefined}>
+              {mine ? "Paid (yours)" : "Paid"}
+            </th>
             <th>Added</th>
           </tr>
         </thead>

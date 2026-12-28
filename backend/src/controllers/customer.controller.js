@@ -3,6 +3,7 @@ import { Customer } from "../models/customer.model.js";
 import { Payment } from "../models/payment.model.js";
 import { Lead } from "../models/lead.model.js";
 import { Activity } from "../models/activity.model.js";
+import { visiblePayments } from "./payment.controller.js";
 
 const createCustomer = async (req, res) => {
     try {
@@ -32,9 +33,10 @@ const createCustomer = async (req, res) => {
 };
 
 // total paid and number of payments for the given customers: { "<customerId>": { totalPaid, paymentCount } }
-const paymentTotals = async (customerIds) => {
+// "visible" limits which payments count (a non-admin only counts the payments they added)
+const paymentTotals = async (customerIds, visible = {}) => {
     const rows = await Payment.aggregate([
-        { $match: { customer: { $in: customerIds } } },
+        { $match: { customer: { $in: customerIds }, ...visible } },
         { $group: { _id: "$customer", totalPaid: { $sum: "$amount" }, paymentCount: { $sum: 1 } } },
     ]);
     return Object.fromEntries(rows.map((r) => [String(r._id), r]));
@@ -51,7 +53,7 @@ const getCustomers = async (req, res) => {
         const customers = await Customer.find()
             .populate("createdBy", "username")
             .sort({ createdAt: -1 });
-        const totals = await paymentTotals(customers.map((c) => c._id));
+        const totals = await paymentTotals(customers.map((c) => c._id), visiblePayments(req));
 
         res.status(200).json({
             success: true,
@@ -75,7 +77,7 @@ const getCustomer = async (req, res) => {
             return res.status(404).json({ success: false, message: "Customer not found" });
         }
 
-        const totals = await paymentTotals([customer._id]);
+        const totals = await paymentTotals([customer._id], visiblePayments(req));
         res.status(200).json({ success: true, customer: withTotals(customer, totals) });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
@@ -130,6 +132,7 @@ const updateCustomer = async (req, res) => {
 };
 
 // Dashboard numbers. Weeks start on Monday; dates use the server's time zone.
+// An admin sees the whole company; anyone else sees only the customers and payments they added.
 // "Last week/month" is counted up to the same point in time, so a half-finished
 // week is compared with the first half of last week, not with all of it.
 const getCustomerStats = async (req, res) => {
@@ -154,7 +157,8 @@ const getCustomerStats = async (req, res) => {
         sameTimeLastMonth.setDate(Math.min(now.getDate(), daysInLastMonth));
         sameTimeLastMonth.setHours(now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
 
-        const between = (from, to) => ({ createdAt: { $gte: from, $lt: to } });
+        const mine = req.isAdmin ? {} : { createdBy: new mongoose.Types.ObjectId(req.userId) };
+        const between = (from, to) => ({ ...mine, createdAt: { $gte: from, $lt: to } });
 
         // Payment dates are calendar days saved as UTC midnight ("2026-12-22" -> 2026-12-22T00:00Z),
         // so the same local calendar days are turned into UTC-midnight boundaries for them.
@@ -170,7 +174,7 @@ const getCustomerStats = async (req, res) => {
         };
         const collected = async (from, to) => {
             const [row] = await Payment.aggregate([
-                { $match: { date: { $gte: from, $lt: to } } },
+                { $match: { ...mine, date: { $gte: from, $lt: to } } },
                 { $group: { _id: null, amount: { $sum: "$amount" }, count: { $sum: 1 } } },
             ]);
             return { amount: Math.round((row?.amount ?? 0) * 100) / 100, count: row?.count ?? 0 };
@@ -180,17 +184,17 @@ const getCustomerStats = async (req, res) => {
 
         const [total, today, thisWeek, lastWeek, thisMonth, lastMonth, byService, recent,
             paidThisWeek, paidLastWeek, paidThisMonth, paidLastMonth, paidTotal] = await Promise.all([
-            Customer.countDocuments(),
-            Customer.countDocuments({ createdAt: { $gte: startOfToday } }),
-            Customer.countDocuments({ createdAt: { $gte: startOfWeek } }),
+            Customer.countDocuments(mine),
+            Customer.countDocuments({ ...mine, createdAt: { $gte: startOfToday } }),
+            Customer.countDocuments({ ...mine, createdAt: { $gte: startOfWeek } }),
             Customer.countDocuments(between(startOfLastWeek, sameTimeLastWeek)),
-            Customer.countDocuments({ createdAt: { $gte: startOfMonth } }),
+            Customer.countDocuments({ ...mine, createdAt: { $gte: startOfMonth } }),
             Customer.countDocuments(between(startOfLastMonth, sameTimeLastMonth)),
             Customer.aggregate([
-                { $match: { createdAt: { $gte: startOfMonth } } },
+                { $match: { ...mine, createdAt: { $gte: startOfMonth } } },
                 { $group: { _id: "$service", count: { $sum: 1 } } },
             ]),
-            Customer.find({ createdAt: { $gte: startOfWeek } })
+            Customer.find({ ...mine, createdAt: { $gte: startOfWeek } })
                 .populate("createdBy", "username")
                 .sort({ createdAt: -1 })
                 .limit(10),
@@ -201,11 +205,13 @@ const getCustomerStats = async (req, res) => {
             collected(epoch, farFuture),
         ]);
 
-        const recentTotals = await paymentTotals(recent.map((c) => c._id));
+        const recentTotals = await paymentTotals(recent.map((c) => c._id), mine);
 
         res.status(200).json({
             success: true,
             stats: {
+                // "all" for an admin (whole company), "mine" for everyone else
+                scope: req.isAdmin ? "all" : "mine",
                 total,
                 today,
                 thisWeek,
@@ -248,7 +254,7 @@ const getCustomerTimeline = async (req, res) => {
         const [lead, activities, payments] = await Promise.all([
             Lead.findOne({ convertedTo: customer._id }).populate("createdBy", "username"),
             Activity.find({ customer: customer._id }).populate("user", "username"),
-            Payment.find({ customer: customer._id }).populate("createdBy", "username"),
+            Payment.find({ customer: customer._id, ...visiblePayments(req) }).populate("createdBy", "username"),
         ]);
 
         const by = (user) => user?.username ?? null;

@@ -76,3 +76,9 @@ export async function getMessageContacts() {
   const data = await apiGet("/api/v1/messages/contacts", "messages");
   return data.error ? { error: data.error } : { contacts: data.contacts };
 }
+
+// The logged-in user. Returns { user: { _id, username, email, role } } or { error }
+export async function getMe() {
+  const data = await apiGet("/api/v1/users/me", "your account");
+  return data.error ? { error: data.error } : { user: data.user };
+}

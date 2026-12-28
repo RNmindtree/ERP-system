@@ -53,3 +53,10 @@
 .tiles + .section {
   margin-top: 28px;
 }
+
+/* "Customers and payments you added." under the title for normal users */
+.scope {
+  margin: -14px 0 20px;
+  color: var(--color-muted);
+  font-size: 14px;
+}

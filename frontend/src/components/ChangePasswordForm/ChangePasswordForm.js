@@ -8,7 +8,8 @@ import Alert from "@/components/Alert/Alert";
 import styles from "./ChangePasswordForm.module.css";
 
 // "Change password" button for one user. Your own account also asks for the current password.
-export default function ChangePasswordForm({ user, isSelf }) {
+// trigger / triggerClassName: optional content and class for your own button instead of the default one.
+export default function ChangePasswordForm({ user, isSelf, trigger, triggerClassName }) {
   const dialogRef = useRef(null);
   const [state, formAction, pending] = useActionState(changePassword, { error: null });
   // the form is new each time the pop-up opens, so old messages and typed passwords are cleared
@@ -23,9 +24,15 @@ export default function ChangePasswordForm({ user, isSelf }) {
 
   return (
     <>
-      <Button variant="secondary" small onClick={open}>
-        Change password
-      </Button>
+      {trigger ? (
+        <button type="button" className={triggerClassName} onClick={open}>
+          {trigger}
+        </button>
+      ) : (
+        <Button variant="secondary" small onClick={open}>
+          Change password
+        </Button>
+      )}
 
       <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={`pw-${user._id}`}>
         <div className={styles.header}>

@@ -24,3 +24,10 @@
   margin-top: 24px;
   color: var(--color-muted);
 }
+
+/* "Only the payments you added…" under the title for normal users */
+.scope {
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: 14px;
+}

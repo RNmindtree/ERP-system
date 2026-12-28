@@ -1,12 +1,12 @@
-
-
 import mongoose, {Schema} from "mongoose";
 import bcrypt from "bcrypt";
 
+export const ROLES = ["admin", "user"];
+
 const userSchema = new Schema({
     username: {
-        type: String,           
-        required: true,     
+        type: String,
+        required: true,
         unique: true,
         lowercase: true,
         trim:true,
@@ -15,7 +15,7 @@ const userSchema = new Schema({
 },
     email: {
         type: String,
-        required: true,    
+        required: true,
         unique: true,
         lowercase: true,
         trim:true,
@@ -25,6 +25,12 @@ const userSchema = new Schema({
         required: true,
         minLength: 6,
         maxlenth: 20,
+    },
+    // "admin" sees everything (payroll, users, every payment); "user" sees their own payments and dashboard
+    role: {
+        type: String,
+        enum: ROLES,
+        default: "user",
     },
 },{
 timestamps: true,
@@ -36,8 +42,6 @@ toJSON: {
     },
 },
 }
-
-
 )
 
 userSchema.pre("save", async function() {

@@ -8,7 +8,7 @@ import PaymentForm from "@/components/PaymentForm/PaymentForm";
 import PaymentsTable from "@/components/PaymentsTable/PaymentsTable";
 import CustomerTimeline from "@/components/CustomerTimeline/CustomerTimeline";
 import Alert from "@/components/Alert/Alert";
-import { getCustomer, getCustomerTimeline, getPayments } from "@/lib/api";
+import { getCustomer, getCustomerTimeline, getMe, getPayments } from "@/lib/api";
 import { formatAmount } from "@/lib/payments";
 import styles from "./page.module.css";
 
@@ -39,11 +39,14 @@ export default function CustomerPage({ params }) {
 
 async function CustomerContent({ params }) {
   const { id } = await params;
-  const [customerResult, paymentsResult, timelineResult] = await Promise.all([
+  const [customerResult, paymentsResult, timelineResult, { user }] = await Promise.all([
     getCustomer(id),
     getPayments(id),
     getCustomerTimeline(id),
+    getMe(),
   ]);
+  // non-admins only see the payments they added themselves
+  const mine = user?.role !== "admin";
 
   if (customerResult.notFound) notFound();
   if (customerResult.error) return <Alert>{customerResult.error}</Alert>;
@@ -59,10 +62,10 @@ async function CustomerContent({ params }) {
 
         <div className={styles.tiles}>
           <StatTile
-            label="Total paid"
+            label={mine ? "Paid (your entries)" : "Total paid"}
             value={formatAmount(customer.totalPaid)}
           />
-          <StatTile label="Payments" value={customer.paymentCount} />
+          <StatTile label={mine ? "Payments you added" : "Payments"} value={customer.paymentCount} />
           <StatTile
             label="Last payment"
             value={lastPayment ? formatAmount(lastPayment.amount) : "—"}
@@ -80,7 +83,7 @@ async function CustomerContent({ params }) {
 
         <section>
           <header className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>Payments</h2>
+            <h2 className={styles.sectionTitle}>{mine ? "Payments you added" : "Payments"}</h2>
             <PaymentForm
               customer={{ _id: customer._id, name: customer.name }}
             />
