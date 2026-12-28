@@ -7,7 +7,7 @@ import Alert from "@/components/Alert/Alert";
 import { getCustomerStats } from "@/lib/api";
 import styles from "./page.module.css";
 
-export const metadata = { title: "Dashboard · ERP" };
+export const metadata = { title: "Dashboard · Mindtree Nursing" };
 
 export default function DashboardPage() {
   return (

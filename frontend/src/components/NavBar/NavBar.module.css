@@ -1,63 +1,185 @@
+/* Left sidebar on wide screens; a top bar with a menu button on phones */
 .nav {
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
+  position: sticky;
+  top: 0;
+  flex: 0 0 240px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--color-nav);
+  color: var(--color-nav-text);
 }
 
-.inner {
+.top {
   display: flex;
   align-items: center;
-  gap: 24px;
-  max-width: 1024px;
-  margin: 0 auto;
-  padding: 12px 16px;
+  justify-content: space-between;
+  padding: 20px 16px;
+  border-bottom: 1px solid var(--color-nav-line);
 }
 
 .brand {
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
   text-decoration: none;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-gold);
+  color: var(--color-nav);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brandName {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.brandSub {
+  color: var(--color-nav-text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.menuButton {
+  display: none;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
 }
 
 .links {
   display: flex;
-  gap: 4px;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .link {
-  padding: 6px 12px;
-  border-radius: var(--radius);
-  color: var(--color-muted);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-nav-text);
   font-size: 14px;
   font-weight: 500;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .link:hover {
-  background: var(--color-hover);
-  color: var(--color-text);
+  background: var(--color-nav-hover);
+  color: #fff;
 }
 
-.active {
-  background: var(--color-hover);
-  color: var(--color-text);
+.link:focus-visible,
+.menuButton:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
 }
 
+.active,
+.active:hover {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: inset 3px 0 0 var(--color-gold);
+}
+
+.icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.label {
+  flex: 1;
+}
+
+/* Log out sits at the bottom of the sidebar */
 .logout {
-  margin-left: auto;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-nav-line);
 }
 
 /* unread messages count */
 .badge {
-  display: inline-block;
-  min-width: 18px;
-  margin-left: 6px;
-  padding: 0 5px;
+  min-width: 20px;
+  padding: 0 6px;
   border-radius: 999px;
   background: #dc2626;
   color: #fff;
   font-size: 11px;
   font-weight: 700;
-  line-height: 18px;
+  line-height: 20px;
   text-align: center;
+}
+
+@media (max-width: 860px) {
+  .nav {
+    position: sticky;
+    z-index: 20;
+    flex: none;
+    height: auto;
+  }
+
+  .top {
+    padding: 12px 16px;
+    border-bottom: 0;
+  }
+
+  .menuButton {
+    display: block;
+  }
+
+  .body {
+    display: none;
+    border-top: 1px solid var(--color-nav-line);
+  }
+
+  .open .body {
+    display: flex;
+    max-height: calc(100dvh - 60px);
+  }
 }

@@ -6,7 +6,7 @@ import Alert from "@/components/Alert/Alert";
 import { getCustomers, getPayments } from "@/lib/api";
 import styles from "./page.module.css";
 
-export const metadata = { title: "Payments · ERP" };
+export const metadata = { title: "Payments · Mindtree Nursing" };
 
 export default function PaymentsPage() {
   return (

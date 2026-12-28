@@ -144,3 +144,6 @@ dist
 # End of https://www.toptal.com/developers/gitignore/api/node
 # Uploaded payment attachments (private files, never commit)
 backend/uploads/
+
+# Database backups (contain customer data, never commit)
+backups/

@@ -6,7 +6,7 @@ import Alert from "@/components/Alert/Alert";
 import { getLeads } from "@/lib/api";
 import styles from "./page.module.css";
 
-export const metadata = { title: "Leads · ERP" };
+export const metadata = { title: "Leads · Mindtree Nursing" };
 
 export default function LeadsPage() {
   return (

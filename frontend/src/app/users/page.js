@@ -3,7 +3,7 @@ import NavBar from "@/components/NavBar/NavBar";
 import UsersTable from "@/components/UsersTable/UsersTable";
 import styles from "./page.module.css";
 
-export const metadata = { title: "All users · ERP" };
+export const metadata = { title: "All users · Mindtree Nursing" };
 
 export default function UsersPage() {
   return (

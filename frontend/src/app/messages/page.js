@@ -5,7 +5,7 @@ import Alert from "@/components/Alert/Alert";
 import { getMessageContacts } from "@/lib/api";
 import styles from "./page.module.css";
 
-export const metadata = { title: "Messages · ERP" };
+export const metadata = { title: "Messages · Mindtree Nursing" };
 
 // /messages, or /messages?with=<userId> to open a conversation
 export default function MessagesPage({ searchParams }) {

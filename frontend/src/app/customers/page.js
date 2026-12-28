@@ -4,7 +4,7 @@ import CustomerForm from "@/components/CustomerForm/CustomerForm";
 import CustomersTable from "@/components/CustomersTable/CustomersTable";
 import styles from "./page.module.css";
 
-export const metadata = { title: "Customers · ERP" };
+export const metadata = { title: "Customers · Mindtree Nursing" };
 
 export default function CustomersPage() {
   return (

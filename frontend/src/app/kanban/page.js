@@ -6,7 +6,7 @@ import Alert from "@/components/Alert/Alert";
 import { getCustomers } from "@/lib/api";
 import styles from "./page.module.css";
 
-export const metadata = { title: "Kanban · ERP" };
+export const metadata = { title: "Kanban · Mindtree Nursing" };
 
 export default function KanbanPage() {
   return (

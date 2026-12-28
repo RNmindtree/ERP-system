@@ -1,8 +1,8 @@
-/* people on the left, conversation on the right; fills the window under the menu */
+/* people on the left, conversation on the right; fills the window next to the sidebar */
 .messenger {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
-  height: calc(100dvh - 57px - 48px);
+  height: calc(100dvh - 48px); /* 48px = page padding */
   min-height: 420px;
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -337,5 +337,12 @@
 
   .sidebar {
     border-right: none;
+  }
+}
+
+/* phones: the menu is a 60px bar on top */
+@media (max-width: 860px) {
+  .messenger {
+    height: calc(100dvh - 60px - 48px);
   }
 }

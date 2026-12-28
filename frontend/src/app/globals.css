@@ -1,20 +1,26 @@
 /* Colours and sizes shared by every component */
 :root {
-  --color-bg: #fafafa;
+  /* Mindtree Nursing brand colours (from mindtreenursing.com) */
+  --color-bg: #f4f7fb;
   --color-surface: #ffffff;
-  --color-text: #18181b;
-  --color-muted: #71717a;
-  --color-faint: #a1a1aa;
-  --color-border: #e4e4e7;
-  --color-border-strong: #d4d4d8;
-  --color-hover: #f4f4f5;
-  --color-primary: #18181b;
-  --color-primary-hover: #3f3f46;
+  --color-text: #1a2633;
+  --color-muted: #5a6a76;
+  --color-faint: #94a3b8;
+  --color-border: #dbe4ef;
+  --color-border-strong: #c3d1e2;
+  --color-hover: #e7f0fa;
+  --color-primary: #244178;
+  --color-primary-hover: #1a2f58;
+  --color-gold: #f1cb7a;
+  --color-nav: #0d2440;
+  --color-nav-text: #b9cbe3;
+  --color-nav-hover: #1a3559;
+  --color-nav-line: #1f3a5f;
   --color-error-bg: #fef2f2;
   --color-error-text: #b91c1c;
   --radius: 6px;
   --radius-lg: 12px;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow: 0 1px 2px rgba(13, 36, 64, 0.06);
 }
 
 *,
@@ -23,19 +29,23 @@
   box-sizing: border-box;
 }
 
-html,
-body {
+html {
   height: 100%;
+}
+
+/* body grows with the page (no fixed height), so the sidebar can stay in place while scrolling */
+body {
   margin: 0;
 }
 
+/* sidebar on the left, page on the right */
 body {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   min-height: 100%;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-manrope), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -47,4 +57,16 @@ p {
 button,
 input {
   font: inherit;
+}
+
+/* the page next to the sidebar may shrink (wide tables and boards scroll inside it) */
+body > main {
+  min-width: 0;
+}
+
+/* phones: menu bar on top, page below */
+@media (max-width: 860px) {
+  body {
+    flex-direction: column;
+  }
 }

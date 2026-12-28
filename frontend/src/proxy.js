@@ -9,7 +9,7 @@ export function proxy(request) {
     return NextResponse.redirect(new URL(hasToken ? "/dashboard" : "/login", request.url));
   }
 
-  const isProtected = ["/dashboard", "/leads", "/users", "/customers", "/kanban", "/payments", "/messages"].some((p) =>
+  const isProtected = ["/dashboard", "/leads", "/users", "/customers", "/kanban", "/payments", "/payroll", "/messages"].some((p) =>
     pathname.startsWith(p)
   );
   if (isProtected && !hasToken) {
@@ -20,5 +20,5 @@ export function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/", "/dashboard/:path*", "/leads/:path*", "/users/:path*", "/customers/:path*", "/kanban/:path*", "/payments/:path*", "/messages/:path*"],
+  matcher: ["/", "/dashboard/:path*", "/leads/:path*", "/users/:path*", "/customers/:path*", "/kanban/:path*", "/payments/:path*", "/payroll/:path*", "/messages/:path*"],
 };

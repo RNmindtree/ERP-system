@@ -12,7 +12,7 @@ import { getCustomer, getCustomerTimeline, getPayments } from "@/lib/api";
 import { formatAmount } from "@/lib/payments";
 import styles from "./page.module.css";
 
-export const metadata = { title: "Customer · ERP" };
+export const metadata = { title: "Customer · Mindtree Nursing" };
 
 // /customers/<id>: one customer with all their payments, and a timeline of what happened on the right
 export default function CustomerPage({ params }) {

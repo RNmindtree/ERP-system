@@ -62,6 +62,15 @@ export async function getCustomerTimeline(id) {
   return data.error ? { error: data.error } : { events: data.events };
 }
 
+// Every employee with their payslip (or a draft) for "2026-12".
+// Returns { rows, totals, defaultWorkingDays, emailReady } or { error }
+export async function getPayroll(month) {
+  const data = await apiGet(`/api/v1/payroll?month=${encodeURIComponent(month)}`, "payroll");
+  if (data.error) return { error: data.error };
+  const { rows, totals, defaultWorkingDays, emailReady } = data;
+  return { rows, totals, defaultWorkingDays, emailReady };
+}
+
 // Everyone you can message. Returns { contacts } or { error }
 export async function getMessageContacts() {
   const data = await apiGet("/api/v1/messages/contacts", "messages");
